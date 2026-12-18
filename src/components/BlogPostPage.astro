@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  date: string;
+  author: string;
+  locale?: Locale;
+}
+
+const { title, description, date, author, locale = 'en' } = Astro.props;
+const backLabel = {
+  en: 'All posts',
+  pt: 'Todos os posts',
+  es: 'Todas las entradas',
+  de: 'Alle Beiträge',
+  fr: 'Tous les articles',
+}[locale];
+---
+
+<BaseLayout title={`${title} — Sibe`} description={description} locale={locale}>
+  <article class="prose-sibe mx-auto max-w-4xl px-6 py-12 lg:px-12">
+    <a href={localePath(locale, '/blog')} class="font-mono text-xs text-[#8CB4C9] no-underline hover:underline">
+      &larr; {backLabel}
+    </a>
+    <h1 class="mt-4">{title}</h1>
+    <p class="font-mono text-xs text-[#8FA1AC] !mt-1 !mb-8">{date} &middot; {author}</p>
+    <slot />
+  </article>
+</BaseLayout>

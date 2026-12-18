@@ -1,0 +1,15 @@
+---
+import { render } from 'astro:content';
+import BlogPostPage from '../../../components/BlogPostPage.astro';
+import { blogStaticPaths } from '../../../i18n/docs';
+
+export async function getStaticPaths() {
+  return blogStaticPaths('fr');
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<BlogPostPage title={entry.data.title} description={entry.data.description} date={entry.data.date} author={entry.data.author} locale="fr">
+  <Content />
+</BlogPostPage>

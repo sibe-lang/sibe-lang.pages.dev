@@ -1,0 +1,76 @@
+---
+import { Code } from 'astro:components';
+import sibeGrammarRaw from '../grammars/sibe.tmLanguage.json';
+import gttGrammarRaw from '../grammars/gtt.tmLanguage.json';
+
+interface Props {
+  code: string;
+  lang?: 'sibe' | 'gtt' | 'bash' | 'powershell' | 'text';
+  filename?: string;
+  copyable?: boolean;
+  copyLabel?: string;
+  copiedLabel?: string;
+}
+
+const {
+  code,
+  lang = 'sibe',
+  filename,
+  copyable = false,
+  copyLabel = 'Copy',
+  copiedLabel = 'Copied',
+} = Astro.props;
+
+const sibeGrammar = { ...sibeGrammarRaw, name: 'sibe' };
+const gttGrammar = { ...gttGrammarRaw, name: 'gtt' };
+
+const resolvedLang =
+  lang === 'sibe' ? sibeGrammar : lang === 'gtt' ? gttGrammar : lang;
+---
+
+<div class="overflow-hidden rounded-[2px] bg-[#1D272C]" data-codeblock>
+  {(filename || copyable) && (
+    <div class="flex items-center justify-between bg-[#141B1F] px-4 py-2 font-mono text-xs text-[#8FA1AC]">
+      <span>{filename ?? ''}</span>
+      {copyable && (
+        <button
+          type="button"
+          data-copy-btn
+          data-copy-label={copyLabel}
+          data-copied-label={copiedLabel}
+          class="cursor-pointer rounded-[2px] bg-[#1D272C] px-2.5 py-1 text-xs font-medium text-[#D5DFE6] hover:bg-[#24323A]"
+        >
+          {copyLabel}
+        </button>
+      )}
+    </div>
+  )}
+  <div class="[&>pre.astro-code]:m-0 [&>pre.astro-code]:rounded-none [&>pre.astro-code]:border-0">
+    <Code code={code.trimEnd()} lang={resolvedLang as any} theme="github-dark-default" />
+  </div>
+</div>
+
+{copyable && (
+  <script is:inline>
+    (function () {
+      var buttons = document.querySelectorAll('[data-copy-btn]');
+      buttons.forEach(function (btn) {
+        if (btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', function () {
+          var root = btn.closest('[data-codeblock]');
+          var pre = root ? root.querySelector('pre') : null;
+          var text = pre ? pre.textContent || '' : '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var orig = btn.getAttribute('data-copy-label') || 'Copy';
+              var done = btn.getAttribute('data-copied-label') || 'Copied';
+              btn.textContent = done;
+              setTimeout(function () { btn.textContent = orig; }, 1600);
+            });
+          }
+        });
+      });
+    })();
+  </script>
+)}

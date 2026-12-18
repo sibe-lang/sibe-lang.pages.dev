@@ -1,0 +1,377 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+
+const L = {
+  en: {
+    title: 'Playground',
+    desc: 'Compile and execute Sibe programs directly in your browser.',
+    heading: 'Sibe Playground',
+    intro: 'Write any Sibe code below. The browser runtime lexes, parses, type-checks, and executes your program locally.',
+    preset: 'Example',
+    run: 'Run',
+    runTests: 'Run Tests',
+    copy: 'Copy',
+    copied: 'Copied',
+    reset: 'Reset',
+    idle: 'Click Run or Run Tests to compile and execute.',
+    ok: 'compiled & ran in',
+    failed: 'failed in',
+  },
+  pt: {
+    title: 'Playground',
+    desc: 'Compile e execute programas em Sibe diretamente no navegador.',
+    heading: 'Playground Sibe',
+    intro: 'Escreva qualquer código Sibe abaixo. O runtime no navegador faz análise léxica, sintática, checagem de tipos e execução local.',
+    preset: 'Exemplo',
+    run: 'Executar',
+    runTests: 'Rodar Testes',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    reset: 'Restaurar',
+    idle: 'Clique em Executar ou Rodar Testes para compilar e executar.',
+    ok: 'compilado e executado em',
+    failed: 'falhou em',
+  },
+  es: {
+    title: 'Playground',
+    desc: 'Compila y ejecuta programas Sibe directamente en tu navegador.',
+    heading: 'Playground Sibe',
+    intro: 'Escribe código Sibe debajo. El runtime en el navegador analiza, verifica tipos y ejecuta el programa localmente.',
+    preset: 'Ejemplo',
+    run: 'Ejecutar',
+    runTests: 'Ejecutar Tests',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    reset: 'Restaurar',
+    idle: 'Pulsa Ejecutar o Ejecutar Tests para compilar y correr.',
+    ok: 'compilado y ejecutado en',
+    failed: 'falló en',
+  },
+  de: {
+    title: 'Playground',
+    desc: 'Kompiliere und starte Sibe-Programme direkt im Browser.',
+    heading: 'Sibe Playground',
+    intro: 'Schreibe Sibe-Code. Die Browser-Laufzeit lexert, parst, prüft Typen und führt dein Programm lokal aus.',
+    preset: 'Beispiel',
+    run: 'Ausführen',
+    runTests: 'Tests starten',
+    copy: 'Kopieren',
+    copied: 'Kopiert',
+    reset: 'Zurücksetzen',
+    idle: 'Klicke auf Ausführen oder Tests starten.',
+    ok: 'kompiliert & ausgeführt in',
+    failed: 'fehlgeschlagen in',
+  },
+  fr: {
+    title: 'Playground',
+    desc: 'Compilez et exécutez des programmes Sibe dans votre navigateur.',
+    heading: 'Playground Sibe',
+    intro: 'Écrivez du code Sibe ci-dessous. Le moteur dans le navigateur analyse, vérifie les types et exécute localement.',
+    preset: 'Exemple',
+    run: 'Exécuter',
+    runTests: 'Lancer les tests',
+    copy: 'Copier',
+    copied: 'Copié',
+    reset: 'Réinitialiser',
+    idle: 'Cliquez sur Exécuter ou Lancer les tests.',
+    ok: 'compilé et exécuté en',
+    failed: 'échec en',
+  },
+}[locale];
+
+const presets = [
+  {
+    id: 'hello',
+    name: 'Hello World',
+    filename: 'hello_world.sib',
+    code: `// Executables start at func main()
+func main() {
+    name :== "Sibe"
+    println("Hello from {}!", name)
+}
+`,
+  },
+  {
+    id: 'bindings',
+    name: 'Bindings & Mutability',
+    filename: 'bindings.sib',
+    code: `// Explicit vs inferred mutability: let / := (mutable) and const / :== (immutable)
+func main() {
+    let count: i32 = 8
+    step := 2
+    const limit: i32 = 100
+    label :== "total"
+
+    count = count + step
+    if count <= limit {
+        println("{}: {}", label, count)
+    }
+}
+`,
+  },
+  {
+    id: 'control-flow',
+    name: 'Functions & Control Flow',
+    filename: 'control_flow.sib',
+    code: `// Functions return their last expression automatically
+func add(x: i32, y: i32) i32 {
+    x + y
+}
+
+func main() {
+    let sum: i32 = 0
+    for i in (1..5) {
+        sum = add(sum, i)
+    }
+    println("sum(1..5) = {}", sum)
+}
+`,
+  },
+  {
+    id: 'tests',
+    name: 'Unit Tests (@test)',
+    filename: 'math_test.sib',
+    code: `// @test files do not need func main() — click Run Tests
+func multiply(a: i32, b: i32) i32 {
+    a * b
+}
+
+@test
+func test_multiply() {
+    assertEq(multiply(6, 7), i32(42))
+}
+
+@test
+func test_zero() {
+    assertEq(multiply(9, 0), i32(0))
+}
+`,
+  },
+];
+---
+
+<BaseLayout title={`${L.title} — Sibe`} description={L.desc} activeNav="playground" locale={locale}>
+  <section class="w-full bg-[#161E22]">
+    <div class="mx-auto max-w-[1400px] px-6 py-10 lg:px-12">
+      <h1 class="font-display text-3xl tracking-tight text-[#D5DFE6] sm:text-4xl">{L.heading}</h1>
+      <p class="mt-2 max-w-3xl text-base text-[#8FA1AC]">{L.intro}</p>
+
+      <div class="mt-6 flex flex-wrap items-end gap-3">
+        <label class="flex flex-col gap-1 text-xs font-medium text-[#8FA1AC]">
+          {L.preset}
+          <select
+            id="pg-preset"
+            class="rounded-[2px] bg-[#1D272C] px-3 py-2 text-sm text-[#D5DFE6] focus:outline-none"
+          >
+            {presets.map((p) => <option value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+
+        <button id="pg-run" type="button" class="cursor-pointer rounded-[2px] bg-[#8CB4C9] px-5 py-2 text-sm font-bold text-[#161E22] hover:bg-[#A3C6D8]">{L.run}</button>
+        <button id="pg-test" type="button" class="cursor-pointer rounded-[2px] bg-[#1D272C] px-5 py-2 text-sm font-semibold text-[#8CB4C9] hover:bg-[#243036]">{L.runTests}</button>
+        <button id="pg-copy" type="button" class="cursor-pointer rounded-[2px] bg-[#1D272C] px-4 py-2 text-sm text-[#D5DFE6] hover:bg-[#243036]">{L.copy}</button>
+        <button id="pg-reset" type="button" class="cursor-pointer rounded-[2px] bg-[#1D272C] px-4 py-2 text-sm text-[#D5DFE6] hover:bg-[#243036]">{L.reset}</button>
+        <span id="pg-toast" class="text-sm text-[#8CB4C9]" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="mt-5 grid gap-4 lg:grid-cols-2">
+        <div class="flex min-w-0 flex-col rounded-[2px] bg-[#0D1216]">
+          <div class="bg-[#10161B] px-4 py-2 font-mono text-xs text-[#8FA1AC]">
+            <span id="pg-filename">hello_world.sib</span>
+          </div>
+          <div class="flex h-[28rem] overflow-hidden">
+            <div
+              id="pg-gutter"
+              aria-hidden="true"
+              class="select-none overflow-hidden bg-[#10161B] px-3 py-3 text-right font-mono text-sm leading-6 text-[#5F7480]"
+            ></div>
+            <textarea
+              id="pg-editor"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              aria-label="Sibe code editor"
+              wrap="off"
+              class="h-full w-full resize-none overflow-auto bg-transparent px-3 py-3 font-mono text-sm leading-6 text-[#D5DFE6] focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex min-w-0 flex-col rounded-[2px] bg-[#0B0F13]">
+          <div class="flex items-center justify-between bg-[#10161B] px-4 py-2 font-mono text-xs text-[#8FA1AC]">
+            <span>{L.output}</span>
+            <span id="pg-status"></span>
+          </div>
+          <pre id="pg-output" class="h-[28rem] overflow-auto whitespace-pre-wrap px-4 py-3 font-mono text-sm leading-6 text-[#D5DFE6]">{L.idle}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script id="pg-data" type="application/json" set:html={JSON.stringify({ presets, strings: L })}></script>
+  <script>
+    import { runSibe } from '../lib/sibe-runtime/eval';
+
+    interface Preset { id: string; name: string; filename: string; code: string }
+    const payload = JSON.parse(document.getElementById('pg-data')!.textContent!);
+    const presets: Preset[] = payload.presets;
+    const S = payload.strings;
+
+    const sel = document.getElementById('pg-preset') as HTMLSelectElement;
+    const editor = document.getElementById('pg-editor') as HTMLTextAreaElement;
+    const gutter = document.getElementById('pg-gutter') as HTMLDivElement;
+    const fnameEl = document.getElementById('pg-filename') as HTMLSpanElement;
+    const out = document.getElementById('pg-output') as HTMLPreElement;
+    const status = document.getElementById('pg-status') as HTMLSpanElement;
+    const toast = document.getElementById('pg-toast') as HTMLSpanElement;
+
+    let activeFilename = presets[0].filename;
+    const PAIRS: Record<string, string> = { '{': '}', '(': ')', '[': ']', '"': '"' };
+    const CLOSERS = new Set(Object.values(PAIRS));
+
+    function renderGutter() {
+      const n = editor.value.split('\n').length;
+      const lines: number[] = [];
+      for (let i = 1; i <= n; i++) lines.push(i);
+      gutter.textContent = lines.join('\n');
+      gutter.style.whiteSpace = 'pre';
+      gutter.style.minWidth = `${String(n).length + 2}ch`;
+      gutter.scrollTop = editor.scrollTop;
+    }
+
+    function loadPreset(id: string) {
+      const p = presets.find((x) => x.id === id) ?? presets[0];
+      sel.value = p.id;
+      activeFilename = p.filename;
+      fnameEl.textContent = p.filename;
+      editor.value = p.code;
+      out.textContent = S.idle;
+      status.textContent = '';
+      renderGutter();
+    }
+
+    function execute(mode: 'run' | 'test') {
+      const res = runSibe(editor.value, mode);
+      const diagText = res.diagnostics
+        .map((d) => `${activeFilename}:${d.line}:${d.col}: ${d.level}[${d.code}]: ${d.message}`)
+        .join('\n');
+
+      const parts = [diagText, res.stdout.trimEnd()].filter(Boolean);
+      out.textContent = parts.join('\n\n') || '(no output)';
+      status.textContent = `${res.ok ? S.ok : S.failed} ${res.elapsedMs}ms`;
+      status.className = res.ok ? 'text-[#8CB4C9]' : 'text-[#D5DFE6]';
+    }
+
+    sel.addEventListener('change', () => loadPreset(sel.value));
+    editor.addEventListener('input', renderGutter);
+    editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; });
+
+    editor.addEventListener('keydown', (e) => {
+      const val = editor.value;
+      const s = editor.selectionStart;
+      const en = editor.selectionEnd;
+
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        execute('run');
+        return;
+      }
+
+      // Tab / Shift+Tab indent & outdent
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        if (s === en && !e.shiftKey) {
+          editor.value = val.slice(0, s) + '    ' + val.slice(en);
+          editor.selectionStart = editor.selectionEnd = s + 4;
+        } else {
+          const lineStart = val.lastIndexOf('\n', s - 1) + 1;
+          const lineEndIdx = val.indexOf('\n', en);
+          const blockEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+          const block = val.slice(lineStart, blockEnd);
+          const lines = block.split('\n');
+          let deltaStart = 0;
+          let deltaTotal = 0;
+          const updated = lines.map((line, idx) => {
+            if (e.shiftKey) {
+              const m = /^( {1,4}|\t)/.exec(line);
+              const rm = m ? m[0].length : 0;
+              if (idx === 0) deltaStart = -rm;
+              deltaTotal -= rm;
+              return line.slice(rm);
+            }
+            if (idx === 0) deltaStart = 4;
+            deltaTotal += 4;
+            return '    ' + line;
+          });
+          editor.value = val.slice(0, lineStart) + updated.join('\n') + val.slice(blockEnd);
+          editor.selectionStart = Math.max(lineStart, s + deltaStart);
+          editor.selectionEnd = Math.max(editor.selectionStart, en + deltaTotal);
+        }
+        renderGutter();
+        return;
+      }
+
+      // Enter auto-indentation (including `{|}` split)
+      if (e.key === 'Enter' && s === en) {
+        e.preventDefault();
+        const lineStart = val.lastIndexOf('\n', s - 1) + 1;
+        const currentLine = val.slice(lineStart, s);
+        const indentMatch = /^[ \t]*/.exec(currentLine);
+        const baseIndent = indentMatch ? indentMatch[0] : '';
+        const prevChar = val[s - 1] ?? '';
+        const nextChar = val[s] ?? '';
+
+        if (prevChar === '{' && nextChar === '}') {
+          const insert = '\n' + baseIndent + '    \n' + baseIndent;
+          editor.value = val.slice(0, s) + insert + val.slice(en);
+          const cursor = s + 1 + baseIndent.length + 4;
+          editor.selectionStart = editor.selectionEnd = cursor;
+        } else {
+          const extra = currentLine.trimEnd().endsWith('{') ? '    ' : '';
+          const insert = '\n' + baseIndent + extra;
+          editor.value = val.slice(0, s) + insert + val.slice(en);
+          editor.selectionStart = editor.selectionEnd = s + insert.length;
+        }
+        renderGutter();
+        return;
+      }
+
+      // Skip over closing character if already present
+      if (s === en && CLOSERS.has(e.key) && val[s] === e.key) {
+        e.preventDefault();
+        editor.selectionStart = editor.selectionEnd = s + 1;
+        return;
+      }
+
+      // Auto-close pairs
+      if (PAIRS[e.key]) {
+        e.preventDefault();
+        const close = PAIRS[e.key];
+        const selected = val.slice(s, en);
+        editor.value = val.slice(0, s) + e.key + selected + close + val.slice(en);
+        editor.selectionStart = s + 1;
+        editor.selectionEnd = s + 1 + selected.length;
+        renderGutter();
+      }
+    });
+
+    document.getElementById('pg-run')!.addEventListener('click', () => execute('run'));
+    document.getElementById('pg-test')!.addEventListener('click', () => execute('test'));
+    document.getElementById('pg-reset')!.addEventListener('click', () => loadPreset(sel.value));
+    document.getElementById('pg-copy')!.addEventListener('click', () => {
+      navigator.clipboard.writeText(editor.value).then(() => {
+        toast.textContent = S.copied;
+        setTimeout(() => { toast.textContent = ''; }, 1600);
+      });
+    });
+
+    loadPreset(presets[0].id);
+  </script>
+</BaseLayout>

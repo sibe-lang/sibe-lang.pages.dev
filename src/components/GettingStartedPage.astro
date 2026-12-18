@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localePath, ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const moreOptionsLabel = ui[locale].moreOptions;
+
+const copy = {
+  en: {
+    title: 'Getting Started with Sibe',
+    desc: 'Try Sibe in the browser or install the sibe CLI on your machine.',
+    heading: 'Get Started with Sibe',
+    intro: 'Try Sibe directly in your browser, or install the sibe CLI locally to build native projects.',
+    tryTitle: 'Try Sibe without installing',
+    tryBody: 'Write and run Sibe code and @test suites directly in the browser.',
+    tryBtn: 'Open Playground',
+    dlTitle: 'Download Sibe',
+    dlBody: 'Run the sibe-setup installer for your system to install sibe and configure PATH automatically.',
+    dlPrefix: 'Download for',
+    verifyTitle: 'Verify Installation',
+    verifyBody: 'Open a new terminal and check the installed version:',
+    firstTitle: 'Create Your First Project',
+    firstBody: 'Initialize a new project, check it, run tests, and execute it:',
+    nextTitle: 'Next Steps',
+    docsInstall: 'Full Installation & Source Build Guide',
+    docsGuide: 'Variables, Functions & Null Safety',
+    docsManifest: 'Project Manifest (sibe.gtt)',
+  },
+  pt: {
+    title: 'Primeiros passos com Sibe',
+    desc: 'Experimente Sibe no navegador ou instale a CLI sibe localmente.',
+    heading: 'Primeiros passos com Sibe',
+    intro: 'Experimente Sibe direto no navegador ou instale a CLI sibe localmente para criar projetos nativos.',
+    tryTitle: 'Experimente sem instalar',
+    tryBody: 'Escreva e execute código Sibe e testes @test diretamente no navegador.',
+    tryBtn: 'Abrir Playground',
+    dlTitle: 'Baixar a Sibe',
+    dlBody: 'Execute o instalador sibe-setup para o seu sistema para instalar o sibe e configurar o PATH automaticamente.',
+    dlPrefix: 'Baixar para',
+    verifyTitle: 'Verificar instalação',
+    verifyBody: 'Abra um novo terminal e confira a versão instalada:',
+    firstTitle: 'Criar seu primeiro projeto',
+    firstBody: 'Inicialize um novo projeto, verifique tipos, rode testes e execute:',
+    nextTitle: 'Próximos passos',
+    docsInstall: 'Guia completo de instalação e compilação',
+    docsGuide: 'Variáveis, funções e null safety',
+    docsManifest: 'Manifesto do projeto (sibe.gtt)',
+  },
+  es: {
+    title: 'Primeros pasos con Sibe',
+    desc: 'Prueba Sibe en el navegador o instala la CLI sibe en tu equipo.',
+    heading: 'Primeros pasos con Sibe',
+    intro: 'Prueba Sibe directamente en el navegador o instala la CLI sibe para compilar proyectos nativos.',
+    tryTitle: 'Pruébalo sin instalar',
+    tryBody: 'Escribe y ejecuta código Sibe y pruebas @test directamente en el navegador.',
+    tryBtn: 'Abrir Playground',
+    dlTitle: 'Descargar Sibe',
+    dlBody: 'Ejecuta el instalador sibe-setup para tu sistema para instalar sibe y configurar el PATH automáticamente.',
+    dlPrefix: 'Descargar para',
+    verifyTitle: 'Verificar instalación',
+    verifyBody: 'Abre una terminal nueva y comprueba la versión instalada:',
+    firstTitle: 'Crear tu primer proyecto',
+    firstBody: 'Inicializa un proyecto, verifica tipos, ejecuta pruebas y lánzalo:',
+    nextTitle: 'Siguientes pasos',
+    docsInstall: 'Guía completa de instalación y compilación',
+    docsGuide: 'Variables, funciones y null safety',
+    docsManifest: 'Manifiesto del proyecto (sibe.gtt)',
+  },
+  de: {
+    title: 'Erste Schritte mit Sibe',
+    desc: 'Probiere Sibe im Browser aus oder installiere die sibe-CLI lokal.',
+    heading: 'Erste Schritte mit Sibe',
+    intro: 'Teste Sibe direkt im Browser oder installiere die sibe-CLI lokal für native Projekte.',
+    tryTitle: 'Ohne Installation testen',
+    tryBody: 'Schreibe und starte Sibe-Code und @test-Suites direkt im Browser.',
+    tryBtn: 'Playground öffnen',
+    dlTitle: 'Sibe herunterladen',
+    dlBody: 'Starte das sibe-setup-Installationsprogramm für dein System, um sibe zu installieren und PATH einzurichten.',
+    dlPrefix: 'Herunterladen für',
+    verifyTitle: 'Installation prüfen',
+    verifyBody: 'Öffne ein neues Terminal und prüfe die Version:',
+    firstTitle: 'Erstes Projekt erstellen',
+    firstBody: 'Initialisiere ein Projekt, prüfe Typen, starte Tests und führe es aus:',
+    nextTitle: 'Nächste Schritte',
+    docsInstall: 'Ausführliche Installations- und Build-Anleitung',
+    docsGuide: 'Variablen, Funktionen & Null-Sicherheit',
+    docsManifest: 'Projekt-Manifest (sibe.gtt)',
+  },
+  fr: {
+    title: 'Premiers pas avec Sibe',
+    desc: 'Essayez Sibe dans le navigateur ou installez la CLI sibe localement.',
+    heading: 'Premiers pas avec Sibe',
+    intro: 'Testez Sibe directement dans votre navigateur ou installez la CLI sibe pour compiler des projets natifs.',
+    tryTitle: 'Essayer sans installer',
+    tryBody: 'Écrivez et exécutez du code Sibe et des tests @test directement dans le navigateur.',
+    tryBtn: 'Ouvrir le Playground',
+    dlTitle: 'Télécharger Sibe',
+    dlBody: 'Exécutez l’installateur sibe-setup pour votre système afin d’installer sibe et configurer le PATH.',
+    dlPrefix: 'Télécharger pour',
+    verifyTitle: 'Vérifier l’installation',
+    verifyBody: 'Ouvrez un nouveau terminal et vérifiez la version :',
+    firstTitle: 'Créer votre premier projet',
+    firstBody: 'Initialisez un projet, vérifiez les types, lancez les tests et exécutez :',
+    nextTitle: 'Étapes suivantes',
+    docsInstall: 'Guide complet d’installation et de compilation',
+    docsGuide: 'Variables, fonctions et sûreté null',
+    docsManifest: 'Manifeste de projet (sibe.gtt)',
+  },
+}[locale];
+
+const baseReleaseUrl = 'https://github.com/sibe-lang/sibe-setup/releases/download/0.1.0';
+
+const osDownloads = {
+  windows: [
+    { arch: 'x86_64', label: `${copy.dlPrefix} Windows (X64)`, href: `${baseReleaseUrl}/sibe-setup-windows-x86_64.exe` },
+    { arch: 'x86', label: `${copy.dlPrefix} Windows (32-BIT)`, href: `${baseReleaseUrl}/sibe-setup-windows-x86.exe` },
+    { arch: 'aarch64', label: `${copy.dlPrefix} Windows (ARM64)`, href: `${baseReleaseUrl}/sibe-setup-windows-aarch64.exe` },
+  ],
+  linux: [
+    { arch: 'x86_64', label: `${copy.dlPrefix} Linux (X64)`, href: `${baseReleaseUrl}/sibe-setup-linux-x86_64` },
+    { arch: 'x86', label: `${copy.dlPrefix} Linux (32-BIT)`, href: `${baseReleaseUrl}/sibe-setup-linux-x86` },
+    { arch: 'aarch64', label: `${copy.dlPrefix} Linux (ARM64)`, href: `${baseReleaseUrl}/sibe-setup-linux-aarch64` },
+  ],
+  macos: [
+    { arch: 'aarch64', label: `${copy.dlPrefix} macOS (Apple Silicon / ARM64)`, href: `${baseReleaseUrl}/sibe-setup-macos-aarch64` },
+    { arch: 'x86_64', label: `${copy.dlPrefix} macOS (Intel / X64)`, href: `${baseReleaseUrl}/sibe-setup-macos-x86_64` },
+  ],
+};
+---
+
+<BaseLayout title={`${copy.title} — Sibe`} description={copy.desc} activeNav="docs" locale={locale}>
+  <section class="w-full bg-[#161E22]">
+    <div class="mx-auto max-w-[1400px] px-6 py-12 lg:px-12 lg:py-16">
+      <h1 class="font-display text-4xl tracking-tight text-[#D5DFE6] sm:text-5xl">
+        {copy.heading}
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg text-[#8FA1AC]">{copy.intro}</p>
+
+      <!-- Try online banner -->
+      <div class="mt-10 flex flex-col items-start justify-between gap-6 rounded-[2px] bg-[#1B2429] p-7 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="text-xl font-bold text-[#D5DFE6]">{copy.tryTitle}</h2>
+          <p class="mt-1 text-sm text-[#8FA1AC]">{copy.tryBody}</p>
+        </div>
+        <a
+          href={localePath(locale, '/playground')}
+          class="shrink-0 rounded-[2px] bg-[#8CB4C9] px-6 py-3 text-sm font-bold text-[#161E22] hover:bg-[#A3C6D8]"
+        >
+          {copy.tryBtn}
+        </a>
+      </div>
+
+      <!-- OS-detected sibe-setup downloads -->
+      <div id="download" class="mt-12 scroll-mt-24">
+        <h2 class="text-2xl font-bold text-[#D5DFE6]">{copy.dlTitle}</h2>
+        <p class="mt-2 max-w-3xl text-base text-[#8FA1AC]">{copy.dlBody}</p>
+
+        {(['windows', 'linux', 'macos'] as const).map((osKey) => (
+          <div
+            data-gs-os={osKey}
+            class:list={['mt-5 flex flex-wrap gap-3', osKey !== 'windows' && 'hidden']}
+          >
+            {osDownloads[osKey].map((item) => (
+              <a
+                href={item.href}
+                data-gs-arch={item.arch}
+                class="rounded-[2px] border border-transparent bg-[#1D272C] px-5 py-3 text-sm font-semibold text-[#D5DFE6] hover:border-[#8CB4C9]/60 hover:bg-[#222E34]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        ))}
+
+        <a
+          href={localePath(locale, '/docs/installation')}
+          class="mt-4 inline-block text-sm text-[#8FA1AC] underline underline-offset-4 hover:text-[#8CB4C9]"
+        >
+          {moreOptionsLabel}
+        </a>
+      </div>
+
+      <!-- Verify + First project -->
+      <div class="mt-12 grid gap-8 lg:grid-cols-2">
+        <div class="rounded-[2px] bg-[#1D272C] p-6">
+          <h2 class="text-xl font-bold text-[#D5DFE6]">{copy.verifyTitle}</h2>
+          <p class="mt-2 text-sm text-[#8FA1AC]">{copy.verifyBody}</p>
+          <pre class="mt-4 overflow-x-auto rounded-[2px] bg-[#161E22] p-4 font-mono text-sm text-[#D5DFE6]"><code id="gs-verify-cmd">sibe.exe version</code></pre>
+        </div>
+
+        <div class="rounded-[2px] bg-[#1D272C] p-6">
+          <h2 class="text-xl font-bold text-[#D5DFE6]">{copy.firstTitle}</h2>
+          <p class="mt-2 text-sm text-[#8FA1AC]">{copy.firstBody}</p>
+          <pre class="mt-4 overflow-x-auto rounded-[2px] bg-[#161E22] p-4 font-mono text-sm text-[#D5DFE6]"><code>sibe init hello
+cd hello
+sibe check .
+sibe test .
+sibe run</code></pre>
+        </div>
+      </div>
+
+      <!-- Next steps -->
+      <div class="mt-12 pt-4">
+        <h2 class="text-xl font-bold text-[#D5DFE6]">{copy.nextTitle}</h2>
+        <ul class="mt-4 space-y-2 text-base">
+          <li>
+            <a href={localePath(locale, '/docs/installation')} class="text-[#8CB4C9] underline underline-offset-4 hover:text-[#D5DFE6]">
+              {copy.docsInstall}
+            </a>
+          </li>
+          <li>
+            <a href={localePath(locale, '/docs/variables-and-types')} class="text-[#8CB4C9] underline underline-offset-4 hover:text-[#D5DFE6]">
+              {copy.docsGuide}
+            </a>
+          </li>
+          <li>
+            <a href={localePath(locale, '/docs/manifest')} class="text-[#8CB4C9] underline underline-offset-4 hover:text-[#D5DFE6]">
+              {copy.docsManifest}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var groups = document.querySelectorAll('[data-gs-os]');
+      var verifyCmd = document.getElementById('gs-verify-cmd');
+
+      function normOs(s) {
+        s = (s || '').toLowerCase();
+        if (s.indexOf('win') !== -1) return 'windows';
+        if (s.indexOf('mac') !== -1 || s.indexOf('iphone') !== -1 || s.indexOf('ipad') !== -1) return 'macos';
+        return 'linux';
+      }
+
+      function normArch(arch, bitness, fallback) {
+        var a = (arch || '').toLowerCase();
+        var f = (fallback || '').toLowerCase();
+        if (a.indexOf('arm') !== -1) return 'aarch64';
+        if (a.indexOf('x86') !== -1) return bitness === '32' ? 'x86' : 'x86_64';
+        if (/aarch64|arm64|armv8/.test(f)) return 'aarch64';
+        if (/i[3-6]86|win32/.test(f)) return 'x86';
+        return 'x86_64';
+      }
+
+      async function detect() {
+        var nav = window.navigator;
+        var ua = nav.userAgent || '';
+        var fb = nav.platform || '';
+        var os = '';
+        var arch = '';
+        var bitness = '';
+
+        var uad = nav.userAgentData;
+        if (uad && typeof uad.getHighEntropyValues === 'function') {
+          try {
+            var h = await uad.getHighEntropyValues(['architecture', 'bitness', 'platform']);
+            os = normOs(h.platform);
+            arch = h.architecture || '';
+            bitness = h.bitness || '';
+          } catch (e) { /* fallback */ }
+          if (!os && uad.platform) os = normOs(uad.platform);
+        }
+        if (!os) os = normOs(fb + ' ' + ua);
+
+        return { os: os, arch: normArch(arch, bitness, ua + ' ' + fb) };
+      }
+
+      detect().then(function (d) {
+        groups.forEach(function (g) {
+          var isOs = g.getAttribute('data-gs-os') === d.os;
+          g.classList.toggle('hidden', !isOs);
+        });
+        if (verifyCmd) {
+          verifyCmd.textContent = d.os === 'windows' ? 'sibe.exe version' : 'sibe version';
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

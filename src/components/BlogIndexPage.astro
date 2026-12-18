@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { localePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+
+const posts = (await getCollection('blog'))
+  .filter((p) => p.id.startsWith(`${locale}/`))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
+
+const titles = {
+  en: 'Sibe Blog',
+  pt: 'Blog do Sibe',
+  es: 'Blog de Sibe',
+  de: 'Sibe-Blog',
+  fr: 'Blog Sibe',
+};
+---
+
+<BaseLayout title={`${titles[locale]} — Sibe`} locale={locale}>
+  <section class="w-full bg-[#161E22]">
+    <div class="mx-auto max-w-4xl px-6 py-12 lg:px-12">
+      <h1 class="font-display text-4xl tracking-tight text-[#D5DFE6]">{titles[locale]}</h1>
+
+      <div class="mt-8 space-y-4">
+        {posts.map((post) => {
+          const slug = post.id.slice(locale.length + 1);
+          return (
+            <article class="rounded-[2px] bg-[#1D272C] p-6">
+              <p class="font-mono text-xs text-[#8FA1AC]">{post.data.date} &middot; {post.data.author}</p>
+              <h2 class="mt-2 text-2xl font-bold text-[#D5DFE6]">
+                <a href={localePath(locale, `/blog/${slug}`)} class="hover:text-[#8CB4C9]">
+                  {post.data.title}
+                </a>
+              </h2>
+              <p class="mt-2 text-base text-[#B8C7D1]">{post.data.description}</p>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

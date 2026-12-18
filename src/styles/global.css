@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: #161E22;
+    color: #D5DFE6;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #161E22;
+    color: #D5DFE6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  code, pre, kbd, samp {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  ::selection {
+    background-color: rgba(92, 225, 230, 0.22);
+    color: #D5DFE6;
+  }
+}
+
+.font-display {
+  font-family: 'Archivo Black', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Native details/summary chevrons */
+details > summary {
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-lang > summary .lang-chevron {
+  transition: transform 120ms ease;
+}
+
+.nav-lang[open] > summary .lang-chevron {
+  transform: rotate(180deg);
+}
+
+.docs-cat > summary .docs-chevron {
+  transition: transform 140ms ease;
+  color: #8FA1AC;
+}
+
+.docs-cat[open] > summary .docs-chevron {
+  transform: rotate(90deg);
+  color: #8CB4C9;
+}
+
+/* Shiki / Astro code block overrides */
+pre.astro-code {
+  background-color: #1D272C !important;
+  border-radius: 2px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+pre.astro-code code {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+}
+
+/* Documentation prose */
+.prose-sibe {
+  color: #D5DFE6;
+  line-height: 1.75;
+  font-size: 1rem;
+}
+
+.prose-sibe h1 {
+  font-family: 'Archivo Black', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+  color: #D5DFE6;
+  margin-bottom: 0.5rem;
+}
+
+.prose-sibe h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #D5DFE6;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-sibe h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #D5DFE6;
+  margin-top: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-sibe p {
+  margin-top: 0.85rem;
+  margin-bottom: 0.85rem;
+  color: #C3D0D8;
+}
+
+.prose-sibe a {
+  color: #8CB4C9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(103, 212, 246, 0.45);
+}
+
+.prose-sibe a:hover {
+  color: #D5DFE6;
+  text-decoration-color: #D5DFE6;
+}
+
+.prose-sibe ul,
+.prose-sibe ol {
+  margin-top: 0.75rem;
+  margin-bottom: 1rem;
+  padding-left: 1.4rem;
+  color: #C3D0D8;
+}
+
+.prose-sibe ul {
+  list-style-type: disc;
+}
+
+.prose-sibe ol {
+  list-style-type: decimal;
+}
+
+.prose-sibe li {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.prose-sibe li > strong {
+  color: #D5DFE6;
+}
+
+.prose-sibe :not(pre) > code {
+  background-color: #1D272C;
+  color: #D5DFE6;
+  border-radius: 2px;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.875em;
+}
+
+.prose-sibe pre.astro-code {
+  margin-top: 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.prose-sibe table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.prose-sibe th,
+.prose-sibe td {
+  border: 1px solid #2D3B42;
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+}
+
+.prose-sibe th {
+  background-color: #1D272C;
+  color: #D5DFE6;
+  font-weight: 600;
+}
+
+.prose-sibe td {
+  color: #C3D0D8;
+}
+
+.prose-sibe blockquote {
+  border-left: 2px solid #8CB4C9;
+  background-color: #1D272C;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  color: #8FA1AC;
+}

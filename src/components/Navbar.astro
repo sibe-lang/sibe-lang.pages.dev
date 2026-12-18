@@ -1,0 +1,70 @@
+---
+import { ui, localePath, stripLocale, localeNames, locales, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+  active?: 'home' | 'docs' | 'playground';
+}
+
+const { locale = 'en', active = 'home' } = Astro.props;
+const t = ui[locale];
+
+const basePath = stripLocale(Astro.url.pathname);
+const switchHref = (target: Locale) => localePath(target, basePath);
+---
+
+<header class="w-full bg-[#161E22]">
+  <div class="flex h-20 w-full items-center justify-between gap-4 px-6 lg:px-12">
+    <a href={localePath(locale, '/')} aria-label="Sibe" class="flex items-center">
+      <img src="/logo.svg" alt="Sibe" class="h-[46px] w-[46px]" width="46" height="46" />
+    </a>
+
+    <nav aria-label="Primary" class="flex items-center gap-5 text-sm sm:gap-8 sm:text-base">
+      <a href={localePath(locale, '/getting-started')} class="text-[#8FA1AC] hover:text-[#D5DFE6]">
+        {t.navInstall}
+      </a>
+      <a
+        href={localePath(locale, '/docs/installation')}
+        class={active === 'docs' ? 'text-[#8CB4C9]' : 'text-[#8FA1AC] hover:text-[#D5DFE6]'}
+      >
+        {t.navDocs}
+      </a>
+      <a
+        href={localePath(locale, '/playground')}
+        class={active === 'playground' ? 'text-[#8CB4C9]' : 'text-[#8FA1AC] hover:text-[#D5DFE6]'}
+      >
+        {t.navPlayground}
+      </a>
+
+      <details class="nav-lang relative">
+        <summary
+          aria-label={t.language}
+          class="flex cursor-pointer select-none items-center gap-2 rounded-[2px] bg-[#1D272C] px-3 py-1.5 text-xs font-medium text-[#D5DFE6] hover:bg-[#243036] sm:text-sm"
+        >
+          <span>{localeNames[locale]}</span>
+          <svg class="lang-chevron h-3.5 w-3.5 text-[#8FA1AC]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </summary>
+        <div class="absolute right-0 z-50 mt-1.5 min-w-[180px] rounded-[2px] bg-[#1D272C] py-1 shadow-lg">
+          {locales.map((l) => (
+            <a
+              href={switchHref(l)}
+              hreflang={l}
+              lang={l}
+              aria-current={l === locale ? 'true' : undefined}
+              class:list={[
+                'block px-3.5 py-2 text-sm',
+                l === locale
+                  ? 'bg-[#202C32] font-semibold text-[#8CB4C9]'
+                  : 'text-[#D5DFE6] hover:bg-[#243036]',
+              ]}
+            >
+              {localeNames[l]}
+            </a>
+          ))}
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>

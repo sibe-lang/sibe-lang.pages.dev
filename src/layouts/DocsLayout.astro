@@ -1,0 +1,68 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { localePath, type Locale } from '../i18n/ui';
+import type { SidebarCategory } from '../i18n/docs';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentSlug: string;
+  categories: SidebarCategory[];
+  locale?: Locale;
+}
+
+const { title, description, currentSlug, categories, locale = 'en' } = Astro.props;
+---
+
+<BaseLayout title={`${title} — Sibe`} description={description} activeNav="docs" locale={locale}>
+  <div class="grid w-full flex-1 grid-cols-1 lg:grid-cols-[290px_1fr]">
+    <aside class="bg-[#141B1F] px-6 py-8 lg:py-10">
+      <nav aria-label="Documentation" class="space-y-5">
+        {categories.map((cat) => (
+          <details class="docs-cat" open>
+            <summary class="flex cursor-pointer select-none items-center gap-2 py-1 text-sm font-semibold text-[#D5DFE6] hover:text-[#8CB4C9]">
+              <svg
+                class="docs-chevron h-3.5 w-3.5 shrink-0"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 4l4 4-4 4" />
+              </svg>
+              <span>{cat.label}</span>
+            </summary>
+            <ul class="mt-1.5 ml-1.5 space-y-1 pl-4">
+              {cat.items.map((item) => {
+                const active = item.slug === currentSlug;
+                return (
+                  <li>
+                    <a
+                      href={localePath(locale, `/docs/${item.slug}`)}
+                      aria-current={active ? 'page' : undefined}
+                      class:list={[
+                        'block py-1 text-sm',
+                        active
+                          ? 'font-medium text-[#8CB4C9]'
+                          : 'text-[#8FA1AC] hover:text-[#D5DFE6]',
+                      ]}
+                    >
+                      {item.title}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ))}
+      </nav>
+    </aside>
+
+    <article class="prose-sibe min-w-0 max-w-5xl px-8 py-10 lg:px-14">
+      <slot />
+    </article>
+  </div>
+</BaseLayout>
