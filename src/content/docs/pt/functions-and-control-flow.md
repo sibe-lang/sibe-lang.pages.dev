@@ -31,19 +31,29 @@ func main() {
 }
 ```
 
-## Condicionais e expressão ternária
+## Condicionais e expressões inline
 
-`if` pode ser usado como instrução ou expressão inline com `:` separando a condição do resultado e `?:` separando o ramo `else`. Condicionais inline também podem ser aninhadas para múltiplos ramos:
+`if` pode ser usado como instrução ou expressão inline. Nas condicionais inline, `:` separa a condição do seu resultado, `?:` inicia um ramo `elseif` e `?` inicia o ramo final `else`. Múltiplos ramos `?:` e condicionais aninhadas são suportados:
 
 ```sibe
 func pick(flag: bool) i32 {
-    if flag : 10 ?: 20
+    if flag : 10 ? 20
 }
 
 func classify(n: i32) string {
-    if n < 0 : "negativo" ?: if n == 0 : "zero" ?: "positivo"
+    if n < 0 : "negativo" ?: n == 0 : "zero" ? "positivo"
+}
+
+func grade(score: i32) string {
+    if score >= 90 : "A" ?: score >= 80 : "B" ?: score >= 70 : "C" ? "F"
+}
+
+func nested(a: bool, b: bool) i32 {
+    if a : if b : 1 ? 2 ? 3
 }
 ```
+
+Em posição de expressão, o ramo final `?` `else` é obrigatório. Já na forma de instrução única `if cond : stmt`, o `else` continua opcional.
 
 ## Laços
 

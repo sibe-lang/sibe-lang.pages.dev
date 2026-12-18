@@ -31,19 +31,29 @@ func main() {
 }
 ```
 
-## Conditionals and Ternary Expressions
+## Conditionals and Inline Expressions
 
-`if` can be used as a statement or an inline expression with `:` separating the condition from its result and `?:` separating the `else` branch. Inline conditionals can also be nested for multi-branch expressions:
+`if` can be used as a statement or an inline expression. In inline conditionals, `:` separates a condition from its result, `?:` introduces an `elseif` branch, and `?` introduces the final `else` branch. Multiple `?:` branches and nested conditionals are supported:
 
 ```sibe
 func pick(flag: bool) i32 {
-    if flag : 10 ?: 20
+    if flag : 10 ? 20
 }
 
 func classify(n: i32) string {
-    if n < 0 : "negative" ?: if n == 0 : "zero" ?: "positive"
+    if n < 0 : "negative" ?: n == 0 : "zero" ? "positive"
+}
+
+func grade(score: i32) string {
+    if score >= 90 : "A" ?: score >= 80 : "B" ?: score >= 70 : "C" ? "F"
+}
+
+func nested(a: bool, b: bool) i32 {
+    if a : if b : 1 ? 2 ? 3
 }
 ```
+
+In expression position, the final `?` `else` branch is required. Single-statement `if cond : stmt` keeps `else` optional.
 
 ## Loops
 

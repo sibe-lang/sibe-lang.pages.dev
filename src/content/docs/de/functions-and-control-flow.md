@@ -27,13 +27,21 @@ func main() {
 }
 ```
 
-## Conditionals and Ternary Expressions
+## Bedingungen und Inline-Ausdrücke
 
-`if` can be used as a statement or an inline expression:
+`if` kann als Anweisung oder als Inline-Ausdruck verwendet werden. In Inline-Bedingungen trennt `:` die Bedingung vom Ergebnis, `?:` leitet einen `elseif`-Zweig ein und `?` den abschließenden `else`-Zweig. Mehrere `?:`-Zweige und verschachtelte Bedingungen werden unterstützt:
 
 ```sibe
 func pick(flag: bool) i32 {
-    if flag : 10 ?: 20
+    if flag : 10 ? 20
+}
+
+func classify(n: i32) string {
+    if n < 0 : "negativ" ?: n == 0 : "null" ? "positiv"
+}
+
+func nested(a: bool, b: bool) i32 {
+    if a : if b : 1 ? 2 ? 3
 }
 ```
 

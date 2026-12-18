@@ -241,18 +241,41 @@ export function parse(tokens: Token[]): { program: Program; diagnostics: Diagnos
     return { kind: 'expr', expr, line: t.line, col: t.col };
   }
 
+  function parseInlineIfExprAfterIf(t: Token, cond: Expr): Expr {
+    const thenExpr = parseExpr();
+    if (match('op', '?:')) {
+      const nextCond = parseExpr();
+      expect('punct', ':', "expected ':' after condition in inline if expression");
+      const elseExpr = parseInlineIfExprAfterIf(t, nextCond);
+      return { kind: 'ternary', cond, thenExpr, elseExpr, line: t.line, col: t.col };
+    }
+    expect('op', '?', "expected '?' for else branch in inline if expression");
+    const elseExpr = parseExpr();
+    return { kind: 'ternary', cond, thenExpr, elseExpr, line: t.line, col: t.col };
+  }
+
   function parseIfStmt(): Stmt {
     const t = next(); // 'if'
     const cond = parseExpr();
 
-    // Short single-statement form: `if cond : stmt` or ternary `if cond : a ?: b`
+    // Short single-statement form: `if cond : stmt` or inline conditional `if cond : a (?: cond2 : b)* ? c`
     if (match('punct', ':')) {
       const first = parseStmt();
-      if (first.kind === 'expr' && match('op', '?:')) {
-        const elseExpr = parseExpr();
+      if (first.kind === 'expr' && (at('op', '?:') || at('op', '?'))) {
+        let chain: Expr;
+        if (match('op', '?:')) {
+          const nextCond = parseExpr();
+          expect('punct', ':', "expected ':' after condition in inline if expression");
+          const elseExpr = parseInlineIfExprAfterIf(t, nextCond);
+          chain = { kind: 'ternary', cond, thenExpr: first.expr, elseExpr, line: t.line, col: t.col };
+        } else {
+          next(); // '?'
+          const elseExpr = parseExpr();
+          chain = { kind: 'ternary', cond, thenExpr: first.expr, elseExpr, line: t.line, col: t.col };
+        }
         return {
           kind: 'expr',
-          expr: { kind: 'ternary', cond, thenExpr: first.expr, elseExpr, line: t.line, col: t.col },
+          expr: chain,
           line: t.line,
           col: t.col,
         };
@@ -278,10 +301,7 @@ export function parse(tokens: Token[]): { program: Program; diagnostics: Diagnos
       const t = next();
       const cond = parseExpr();
       if (match('punct', ':')) {
-        const thenExpr = parseExpr();
-        expect('op', '?:', "expected '?:' in conditional expression");
-        const elseExpr = parseExpr();
-        return { kind: 'ternary', cond, thenExpr, elseExpr, line: t.line, col: t.col };
+        return parseInlineIfExprAfterIf(t, cond);
       }
       const thenBlock = parseBlock();
       expect('kw', 'else', "expected 'else' in conditional expression");
