@@ -192,15 +192,22 @@ func test_zero() {
               aria-hidden="true"
               class="select-none overflow-hidden bg-[#10161B] px-3 py-3 text-right font-mono text-sm leading-6 text-[#5F7480]"
             ></div>
-            <textarea
-              id="pg-editor"
-              spellcheck="false"
-              autocapitalize="off"
-              autocomplete="off"
-              aria-label="Sibe code editor"
-              wrap="off"
-              class="h-full w-full resize-none overflow-auto bg-transparent px-3 py-3 font-mono text-sm leading-6 text-[#D5DFE6] focus:outline-none"
-            ></textarea>
+            <div class="relative h-full min-w-0 flex-1 overflow-hidden">
+              <pre
+                id="pg-highlight"
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 m-0 overflow-hidden whitespace-pre px-3 py-3 font-mono text-sm leading-6 text-[#D5DFE6]"
+              ></pre>
+              <textarea
+                id="pg-editor"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                aria-label="Sibe code editor"
+                wrap="off"
+                class="relative z-10 h-full w-full resize-none overflow-auto bg-transparent px-3 py-3 font-mono text-sm leading-6 text-transparent caret-[#D5DFE6] selection:bg-[#8CB4C9]/30 focus:outline-none"
+              ></textarea>
+            </div>
           </div>
         </div>
 
@@ -226,11 +233,226 @@ func test_zero() {
 
     const sel = document.getElementById('pg-preset') as HTMLSelectElement;
     const editor = document.getElementById('pg-editor') as HTMLTextAreaElement;
+    const highlight = document.getElementById('pg-highlight') as HTMLPreElement;
     const gutter = document.getElementById('pg-gutter') as HTMLDivElement;
     const fnameEl = document.getElementById('pg-filename') as HTMLSpanElement;
     const out = document.getElementById('pg-output') as HTMLPreElement;
     const status = document.getElementById('pg-status') as HTMLSpanElement;
     const toast = document.getElementById('pg-toast') as HTMLSpanElement;
+
+    const KEYWORDS = new Set([
+      'pub', 'import', 'struct', 'impl', 'enum', 'match', 'as', 'func',
+      'let', 'const', 'if', 'return', 'else', 'while', 'for', 'in',
+      'break', 'continue', 'panic', 'extern',
+    ]);
+    const LITERALS = new Set(['true', 'false', 'null']);
+    const PRIMITIVES = new Set([
+      'void', 'bool', 'string',
+      'i8', 'i16', 'i32', 'i64', 'i128', 'isize',
+      'u8', 'u16', 'u32', 'u64', 'u128', 'usize',
+      'f32', 'f64',
+    ]);
+    const BUILTINS = new Set([
+      'print', 'println', 'eprint', 'eprintln', 'format', 'box', 'sizeof',
+      'assert', 'assertEq',
+    ]);
+
+    function escHtml(s: string): string {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function wrap(cls: string, text: string): string {
+      return `<span class="${cls}">${escHtml(text)}</span>`;
+    }
+
+    function highlightString(raw: string): string {
+      let html = '';
+      let i = 0;
+      const n = raw.length;
+      while (i < n) {
+        const ch = raw[i];
+        if (ch === '\\' && i + 1 < n) {
+          html += wrap('text-[#8CB4C9]', raw.slice(i, i + 2));
+          i += 2;
+        } else if (ch === '{' && raw[i + 1] === '{') {
+          html += wrap('text-[#8CB4C9]', '{{');
+          i += 2;
+        } else if (ch === '}' && raw[i + 1] === '}') {
+          html += wrap('text-[#8CB4C9]', '}}');
+          i += 2;
+        } else if (ch === '{') {
+          const close = raw.indexOf('}', i + 1);
+          if (close !== -1) {
+            html += wrap('text-[#D5DFE6]', raw.slice(i, close + 1));
+            i = close + 1;
+          } else {
+            html += wrap('text-[#98C379]', ch);
+            i++;
+          }
+        } else {
+          html += wrap('text-[#98C379]', ch);
+          i++;
+        }
+      }
+      return html;
+    }
+
+    function highlightSibe(src: string): string {
+      let html = '';
+      let i = 0;
+      const n = src.length;
+      let prevWord = '';
+
+      while (i < n) {
+        const ch = src[i];
+        const next = src[i + 1] ?? '';
+
+        // Line / doc comments
+        if (ch === '/' && next === '/') {
+          const end = src.indexOf('\n', i);
+          const slice = end === -1 ? src.slice(i) : src.slice(i, end);
+          const isDoc = src[i + 2] === '/';
+          html += wrap(isDoc ? 'text-[#6A8E9E] italic' : 'text-[#5F7480] italic', slice);
+          i = end === -1 ? n : end;
+          continue;
+        }
+
+        // Multiline block comments
+        if (ch === '/' && next === '*') {
+          const close = src.indexOf('*/', i + 2);
+          const slice = close === -1 ? src.slice(i) : src.slice(i, close + 2);
+          html += wrap('text-[#5F7480] italic', slice);
+          i = close === -1 ? n : close + 2;
+          continue;
+        }
+
+        // String literal (with escape sequences & {format} highlighting)
+        if (ch === '"') {
+          let j = i + 1;
+          while (j < n) {
+            if (src[j] === '\\' && j + 1 < n) { j += 2; continue; }
+            if (src[j] === '"') { j++; break; }
+            if (src[j] === '\n') break;
+            j++;
+          }
+          html += highlightString(src.slice(i, j));
+          prevWord = '';
+          i = j;
+          continue;
+        }
+
+        // Char literal
+        if (ch === "'") {
+          let j = i + 1;
+          while (j < n) {
+            if (src[j] === '\\' && j + 1 < n) { j += 2; continue; }
+            if (src[j] === "'") { j++; break; }
+            if (src[j] === '\n') break;
+            j++;
+          }
+          html += wrap('text-[#98C379]', src.slice(i, j));
+          prevWord = '';
+          i = j;
+          continue;
+        }
+
+        // Attributes (e.g. @test)
+        if (ch === '@' && /[A-Za-z_]/.test(next)) {
+          let j = i + 1;
+          while (j < n && /[A-Za-z0-9_]/.test(src[j])) j++;
+          html += wrap('text-[#E5C07B]', src.slice(i, j));
+          prevWord = '';
+          i = j;
+          continue;
+        }
+
+        // Numbers (hex, binary, float, int)
+        if (/[0-9]/.test(ch)) {
+          let j = i;
+          if (ch === '0' && (next === 'x' || next === 'X')) {
+            j += 2;
+            while (j < n && /[0-9a-fA-F_]/.test(src[j])) j++;
+          } else if (ch === '0' && (next === 'b' || next === 'B')) {
+            j += 2;
+            while (j < n && /[01_]/.test(src[j])) j++;
+          } else {
+            while (j < n && /[0-9_]/.test(src[j])) j++;
+            if (src[j] === '.' && src[j + 1] !== '.' && /[0-9]/.test(src[j + 1] ?? '')) {
+              j++;
+              while (j < n && /[0-9_]/.test(src[j])) j++;
+            }
+          }
+          html += wrap('text-[#D19A66]', src.slice(i, j));
+          prevWord = '';
+          i = j;
+          continue;
+        }
+
+        // Identifiers, keywords, types, functions
+        if (/[A-Za-z_]/.test(ch)) {
+          let j = i + 1;
+          while (j < n && /[A-Za-z0-9_]/.test(src[j])) j++;
+          const word = src.slice(i, j);
+          const after = src.slice(j).match(/^\s*\(/) !== null;
+
+          if (KEYWORDS.has(word)) {
+            html += wrap('text-[#C678DD]', word);
+          } else if (LITERALS.has(word)) {
+            html += wrap('text-[#D19A66]', word);
+          } else if (PRIMITIVES.has(word)) {
+            html += wrap('text-[#56B6C2]', word);
+          } else if (BUILTINS.has(word) && after) {
+            html += wrap('text-[#61AFEF]', word);
+          } else if (prevWord === 'func' || after) {
+            html += wrap('text-[#61AFEF]', word);
+          } else if (prevWord === 'struct' || prevWord === 'enum' || prevWord === 'impl' || /^[A-Z]/.test(word)) {
+            html += wrap('text-[#E5C07B]', word);
+          } else {
+            html += escHtml(word);
+          }
+          prevWord = word;
+          i = j;
+          continue;
+        }
+
+        // Multi-char operators
+        const three = src.slice(i, i + 3);
+        if (three === ':==') {
+          html += wrap('text-[#8CB4C9]', three);
+          prevWord = '';
+          i += 3;
+          continue;
+        }
+        const two = src.slice(i, i + 2);
+        if (two === ':=' || two === '?:' || two === '=>' || two === '==' || two === '!=' || two === '<=' || two === '>=' || two === '&&' || two === '||' || two === '<<' || two === '>>' || two === '..') {
+          html += wrap('text-[#8CB4C9]', two);
+          prevWord = '';
+          i += 2;
+          continue;
+        }
+
+        // Single-char operators
+        if ('+-*/%<>=!&|^~?:'.includes(ch)) {
+          html += wrap('text-[#8CB4C9]', ch);
+          prevWord = '';
+          i++;
+          continue;
+        }
+
+        if (!/\s/.test(ch)) prevWord = '';
+        html += escHtml(ch);
+        i++;
+      }
+
+      if (src.endsWith('\n')) html += '\n';
+      return html;
+    }
+
+    function syncHighlight() {
+      highlight.innerHTML = highlightSibe(editor.value);
+      highlight.scrollTop = editor.scrollTop;
+      highlight.scrollLeft = editor.scrollLeft;
+    }
 
     let activeFilename = presets[0].filename;
     const PAIRS: Record<string, string> = { '{': '}', '(': ')', '[': ']', '"': '"' };
@@ -244,6 +466,7 @@ func test_zero() {
       gutter.style.whiteSpace = 'pre';
       gutter.style.minWidth = `${String(n).length + 2}ch`;
       gutter.scrollTop = editor.scrollTop;
+      syncHighlight();
     }
 
     function loadPreset(id: string) {
@@ -254,24 +477,64 @@ func test_zero() {
       editor.value = p.code;
       out.textContent = S.idle;
       status.textContent = '';
+      status.className = '';
       renderGutter();
     }
 
     function execute(mode: 'run' | 'test') {
       const res = runSibe(editor.value, mode);
-      const diagText = res.diagnostics
-        .map((d) => `${activeFilename}:${d.line}:${d.col}: ${d.level}[${d.code}]: ${d.message}`)
-        .join('\n');
+      out.textContent = '';
 
-      const parts = [diagText, res.stdout.trimEnd()].filter(Boolean);
-      out.textContent = parts.join('\n\n') || '(no output)';
+      let hasError = false;
+      let hasWarning = false;
+
+      if (res.diagnostics.length > 0) {
+        for (const d of res.diagnostics) {
+          const line = document.createElement('span');
+          line.textContent = `${activeFilename}:${d.line}:${d.col}: ${d.level}[${d.code}]: ${d.message}\n`;
+          if (d.level === 'error') {
+            hasError = true;
+            line.style.color = '#EF4444';
+          } else if (d.level === 'warning') {
+            hasWarning = true;
+            line.style.color = '#EAB308';
+          }
+          out.appendChild(line);
+        }
+      }
+
+      const stdout = res.stdout.trimEnd();
+      if (stdout) {
+        if (res.diagnostics.length > 0) {
+          out.appendChild(document.createTextNode('\n'));
+        }
+        const normal = document.createElement('span');
+        normal.textContent = stdout;
+        normal.style.color = '#D5DFE6';
+        out.appendChild(normal);
+      }
+
+      if (res.diagnostics.length === 0 && !stdout) {
+        out.textContent = '(no output)';
+      }
+
       status.textContent = `${res.ok ? S.ok : S.failed} ${res.elapsedMs}ms`;
-      status.className = res.ok ? 'text-[#8CB4C9]' : 'text-[#D5DFE6]';
+      if (!res.ok || hasError) {
+        status.style.color = '#EF4444';
+      } else if (hasWarning) {
+        status.style.color = '#EAB308';
+      } else {
+        status.style.color = '#8CB4C9';
+      }
     }
 
     sel.addEventListener('change', () => loadPreset(sel.value));
     editor.addEventListener('input', renderGutter);
-    editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; });
+    editor.addEventListener('scroll', () => {
+      gutter.scrollTop = editor.scrollTop;
+      highlight.scrollTop = editor.scrollTop;
+      highlight.scrollLeft = editor.scrollLeft;
+    });
 
     editor.addEventListener('keydown', (e) => {
       const val = editor.value;
