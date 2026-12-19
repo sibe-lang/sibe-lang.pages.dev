@@ -1,14 +1,16 @@
 ---
-title: Null-Sicherheit & Ownership
-description: Nullable Typen (?T), Flow-Narrowing, Ownership und Borrow-Checks.
-order: 5
+title: Null-Sicherheit & Besitz
+description: Nullfähige Typen (?T), Zeiger-Unterscheidung und statische Prüfungen.
+order: 10
+status: stable
 ---
 
-Sibe checks nullability and ownership statically during semantic analysis before code generation.
-
-## Nullable Types (`?T`)
-
-A plain type `T` cannot hold `null`. Values that may be absent use `?T`, and must be checked against `null` before being used as `T`. Control-flow checks (`if x != null`, `if x == null : ...`, `while x != null`) narrow `?T` to `T` inside the guarded scope:
+| Typ | Bedeutung |
+| --- | --- |
+| `string` | Pflichtwert, nicht nullfähig |
+| `?string` | Wert, der `null` sein kann |
+| `*Agency` | Nicht-null Zeiger mit Gültigkeitsregeln |
+| `?*Agency` | Zeiger, der auch `null` sein kann |
 
 ```sibe
 struct Agency {
@@ -29,6 +31,4 @@ func main() {
 }
 ```
 
-## Ownership and Borrow Checking
-
-The compiler tracks variable ownership, moves, and borrows across blocks and loops. Using a value after it has been moved or returning invalid references is rejected at compile time with an error code, file, line, column, and suggested fix.
+Siehe [Besitz & Ausleihe](/de/docs/ownership-and-borrowing) für `E0601`–`E0605`.

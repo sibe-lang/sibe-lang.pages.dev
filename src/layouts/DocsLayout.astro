@@ -1,68 +1,363 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import { localePath, type Locale } from '../i18n/ui';
-import type { SidebarCategory } from '../i18n/docs';
+import type { SearchEntry, SidebarCategory, SidebarItem } from '../i18n/docs';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
 
 interface Props {
   title: string;
   description?: string;
   currentSlug: string;
   categories: SidebarCategory[];
+  searchIndex?: SearchEntry[];
+  headings?: Heading[];
+  prev?: SidebarItem | null;
+  next?: SidebarItem | null;
+  version?: string;
+  status?: 'stable' | 'experimental' | 'unstable' | 'planned';
   locale?: Locale;
 }
 
-const { title, description, currentSlug, categories, locale = 'en' } = Astro.props;
+const {
+  title,
+  description,
+  currentSlug,
+  categories,
+  searchIndex = [],
+  headings = [],
+  prev = null,
+  next = null,
+  version = '0.1.1',
+  status,
+  locale = 'en',
+} = Astro.props;
+
+const labels = {
+  en: {
+    search: 'Search docs...',
+    noResults: 'No matching pages',
+    onThisPage: 'On this page',
+    prev: 'Previous',
+    next: 'Next',
+    menu: 'Documentation Menu',
+    copy: 'Copy',
+    copied: 'Copied',
+    versionPrefix: 'Sibe',
+    status: { stable: 'Stable', experimental: 'Experimental', unstable: 'Unstable', planned: 'Planned' },
+  },
+  pt: {
+    search: 'Buscar na doc...',
+    noResults: 'Nenhuma página encontrada',
+    onThisPage: 'Nesta página',
+    prev: 'Anterior',
+    next: 'Próxima',
+    menu: 'Menu da documentação',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    versionPrefix: 'Sibe',
+    status: { stable: 'Estável', experimental: 'Experimental', unstable: 'Instável', planned: 'Planejado' },
+  },
+  es: {
+    search: 'Buscar en la doc...',
+    noResults: 'Sin páginas coincidentes',
+    onThisPage: 'En esta página',
+    prev: 'Anterior',
+    next: 'Siguiente',
+    menu: 'Menú de documentación',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    versionPrefix: 'Sibe',
+    status: { stable: 'Estable', experimental: 'Experimental', unstable: 'Inestable', planned: 'Planeado' },
+  },
+  de: {
+    search: 'Doku durchsuchen...',
+    noResults: 'Keine passenden Seiten',
+    onThisPage: 'Auf dieser Seite',
+    prev: 'Zurück',
+    next: 'Weiter',
+    menu: 'Dokumentationsmenü',
+    copy: 'Kopieren',
+    copied: 'Kopiert',
+    versionPrefix: 'Sibe',
+    status: { stable: 'Stabil', experimental: 'Experimentell', unstable: 'Instabil', planned: 'Geplant' },
+  },
+  fr: {
+    search: 'Rechercher...',
+    noResults: 'Aucune page trouvée',
+    onThisPage: 'Sur cette page',
+    prev: 'Précédent',
+    next: 'Suivant',
+    menu: 'Menu de la documentation',
+    copy: 'Copier',
+    copied: 'Copié',
+    versionPrefix: 'Sibe',
+    status: { stable: 'Stable', experimental: 'Expérimental', unstable: 'Instable', planned: 'Planifié' },
+  },
+}[locale];
+
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const searchJson = JSON.stringify(
+  searchIndex.map((s) => ({
+    ...s,
+    href: localePath(locale, `/docs/${s.slug}`),
+  }))
+);
+
+const statusClasses: Record<string, string> = {
+  stable: 'bg-[#1D2D35] text-[#8CB4C9]',
+  experimental: 'bg-[#2A261E] text-[#D7C49E]',
+  unstable: 'bg-[#2A2124] text-[#D9A6A6]',
+  planned: 'bg-[#1E2429] text-[#8FA1AC]',
+};
 ---
 
 <BaseLayout title={`${title} — Sibe`} description={description} activeNav="docs" locale={locale}>
-  <div class="grid w-full flex-1 grid-cols-1 lg:grid-cols-[290px_1fr]">
-    <aside class="bg-[#141B1F] px-6 py-8 lg:py-10">
-      <nav aria-label="Documentation" class="space-y-5">
-        {categories.map((cat) => (
-          <details class="docs-cat" open>
-            <summary class="flex cursor-pointer select-none items-center gap-2 py-1 text-sm font-semibold text-[#D5DFE6] hover:text-[#8CB4C9]">
-              <svg
-                class="docs-chevron h-3.5 w-3.5 shrink-0"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M6 4l4 4-4 4" />
-              </svg>
-              <span>{cat.label}</span>
-            </summary>
-            <ul class="mt-1.5 ml-1.5 space-y-1 pl-4">
-              {cat.items.map((item) => {
-                const active = item.slug === currentSlug;
-                return (
-                  <li>
-                    <a
-                      href={localePath(locale, `/docs/${item.slug}`)}
-                      aria-current={active ? 'page' : undefined}
-                      class:list={[
-                        'block py-1 text-sm',
-                        active
-                          ? 'font-medium text-[#8CB4C9]'
-                          : 'text-[#8FA1AC] hover:text-[#D5DFE6]',
-                      ]}
-                    >
-                      {item.title}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </details>
-        ))}
+  <div class="grid w-full flex-1 grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)_240px]">
+    <!-- Sidebar -->
+    <aside class="bg-[#141B1F] px-5 py-6 lg:sticky lg:top-0 lg:max-h-screen lg:overflow-y-auto lg:py-8">
+      <div class="mb-5 flex items-center gap-2">
+        <span class="rounded-[2px] bg-[#1D272C] px-2.5 py-1 text-xs font-medium text-[#D5DFE6]">
+          {labels.versionPrefix} {version}
+        </span>
+      </div>
+
+      <!-- Search -->
+      <div class="relative mb-5">
+        <input
+          id="docs-search-input"
+          type="search"
+          placeholder={labels.search}
+          autocomplete="off"
+          aria-label={labels.search}
+          class="w-full rounded-[2px] bg-[#1D272C] px-3 py-2 text-sm text-[#D5DFE6] placeholder:text-[#6F828E] focus:outline-none focus:ring-1 focus:ring-[#8CB4C9]"
+        />
+        <div
+          id="docs-search-results"
+          class="hidden absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-[2px] bg-[#1B2429] p-1.5 shadow-lg"
+          role="listbox"
+        ></div>
+      </div>
+
+      <!-- Mobile toggle -->
+      <details class="docs-mobile-nav lg:hidden" open>
+        <summary class="mb-3 cursor-pointer select-none rounded-[2px] bg-[#1D272C] px-3 py-2 text-sm font-medium text-[#D5DFE6]">
+          {labels.menu}
+        </summary>
+        <nav aria-label="Documentation" class="space-y-4">
+          {categories.map((cat) => {
+            const hasActive = cat.items.some((i) => i.slug === currentSlug);
+            return (
+              <details class="docs-cat" open={hasActive || cat.id === 'start'}>
+                <summary class="flex cursor-pointer select-none items-center gap-2 py-1 text-sm font-semibold text-[#D5DFE6] hover:text-[#8CB4C9]">
+                  <svg class="docs-chevron h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 4l4 4-4 4" />
+                  </svg>
+                  <span>{cat.label}</span>
+                </summary>
+                <ul class="mt-1 ml-1.5 space-y-0.5 pl-4">
+                  {cat.items.map((item) => {
+                    const active = item.slug === currentSlug;
+                    return (
+                      <li>
+                        <a
+                          href={localePath(locale, `/docs/${item.slug}`)}
+                          aria-current={active ? 'page' : undefined}
+                          class:list={[
+                            'flex items-center justify-between gap-2 py-1 text-sm',
+                            active ? 'font-medium text-[#8CB4C9]' : 'text-[#8FA1AC] hover:text-[#D5DFE6]',
+                          ]}
+                        >
+                          <span>{item.title}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            );
+          })}
+        </nav>
+      </details>
+
+      <!-- Desktop nav -->
+      <nav aria-label="Documentation" class="hidden space-y-4 lg:block">
+        {categories.map((cat) => {
+          const hasActive = cat.items.some((i) => i.slug === currentSlug);
+          return (
+            <details class="docs-cat" open={hasActive || cat.id === 'start' || cat.id === 'lang'}>
+              <summary class="flex cursor-pointer select-none items-center gap-2 py-1 text-sm font-semibold text-[#D5DFE6] hover:text-[#8CB4C9]">
+                <svg class="docs-chevron h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 4l4 4-4 4" />
+                </svg>
+                <span>{cat.label}</span>
+              </summary>
+              <ul class="mt-1 ml-1.5 space-y-0.5 pl-4">
+                {cat.items.map((item) => {
+                  const active = item.slug === currentSlug;
+                  return (
+                    <li>
+                      <a
+                        href={localePath(locale, `/docs/${item.slug}`)}
+                        aria-current={active ? 'page' : undefined}
+                        class:list={[
+                          'block py-1 text-sm',
+                          active ? 'font-medium text-[#8CB4C9]' : 'text-[#8FA1AC] hover:text-[#D5DFE6]',
+                        ]}
+                      >
+                        {item.title}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          );
+        })}
       </nav>
     </aside>
 
-    <article class="prose-sibe min-w-0 max-w-5xl px-8 py-10 lg:px-14">
+    <!-- Main content -->
+    <article class="prose-sibe min-w-0 max-w-4xl px-6 py-10 sm:px-8 lg:px-14">
       <slot />
+
+      {(prev || next) && (
+        <nav aria-label="Pagination" class="mt-14 grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2">
+          {prev ? (
+            <a
+              href={localePath(locale, `/docs/${prev.slug}`)}
+              class="rounded-[2px] bg-[#1D272C] px-5 py-4 !no-underline transition-colors hover:bg-[#24323A]"
+            >
+              <div class="text-xs text-[#8FA1AC]">{labels.prev}</div>
+              <div class="mt-1 text-sm font-semibold text-[#D5DFE6]">{prev.title}</div>
+            </a>
+          ) : <div />}
+          {next && (
+            <a
+              href={localePath(locale, `/docs/${next.slug}`)}
+              class="rounded-[2px] bg-[#1D272C] px-5 py-4 text-right !no-underline transition-colors hover:bg-[#24323A]"
+            >
+              <div class="text-xs text-[#8FA1AC]">{labels.next}</div>
+              <div class="mt-1 text-sm font-semibold text-[#D5DFE6]">{next.title}</div>
+            </a>
+          )}
+        </nav>
+      )}
     </article>
+
+    <!-- On this page TOC -->
+    <aside class="hidden px-5 py-10 xl:block">
+      {tocItems.length > 0 && (
+        <div class="sticky top-8">
+          <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-[#8FA1AC]">
+            {labels.onThisPage}
+          </p>
+          <ul class="space-y-1.5 text-sm">
+            {tocItems.map((h) => (
+              <li class={h.depth === 3 ? 'pl-3' : ''}>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link={h.slug}
+                  class="block py-0.5 text-[#8FA1AC] transition-colors hover:text-[#D5DFE6]"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </aside>
   </div>
+
+  <script is:inline define:vars={{ searchJson, noResultsLabel: labels.noResults, copyLabel: labels.copy, copiedLabel: labels.copied }}>
+    (function () {
+      const index = JSON.parse(searchJson);
+      const input = document.getElementById('docs-search-input');
+      const results = document.getElementById('docs-search-results');
+
+      if (input && results) {
+        const render = (q) => {
+          const term = q.trim().toLowerCase();
+          if (!term) {
+            results.innerHTML = '';
+            results.classList.add('hidden');
+            return;
+          }
+          const matches = index.filter((item) =>
+            item.title.toLowerCase().includes(term) ||
+            item.description.toLowerCase().includes(term) ||
+            item.category.toLowerCase().includes(term) ||
+            item.slug.toLowerCase().includes(term)
+          ).slice(0, 12);
+
+          if (matches.length === 0) {
+            results.innerHTML = `<div class="px-3 py-2 text-xs text-[#8FA1AC]">${noResultsLabel}</div>`;
+          } else {
+            results.innerHTML = matches.map((m) =>
+              `<a href="${m.href}" class="block rounded-[2px] px-3 py-2 hover:bg-[#24323A]">` +
+              `<div class="text-sm font-medium text-[#D5DFE6]">${m.title}</div>` +
+              `<div class="text-xs text-[#8FA1AC]">${m.category}</div>` +
+              `</a>`
+            ).join('');
+          }
+          results.classList.remove('hidden');
+        };
+
+        input.addEventListener('input', (e) => render(e.target.value));
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            input.value = '';
+            render('');
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (!input.contains(e.target) && !results.contains(e.target)) {
+            results.classList.add('hidden');
+          }
+        });
+      }
+
+      // Copy buttons on code blocks
+      document.querySelectorAll('article pre.astro-code').forEach((pre) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'docs-code-wrap relative group';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = copyLabel;
+        btn.className = 'absolute right-2 top-2 rounded-[2px] bg-[#161E22] px-2 py-1 text-[11px] font-medium text-[#8FA1AC] opacity-80 transition-opacity hover:text-[#D5DFE6] group-hover:opacity-100';
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.innerText);
+            btn.textContent = copiedLabel;
+            setTimeout(() => { btn.textContent = copyLabel; }, 1400);
+          } catch {}
+        });
+        wrap.appendChild(btn);
+      });
+
+      // Highlight active TOC heading
+      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+      if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+        const map = new Map(tocLinks.map((a) => [a.getAttribute('data-toc-link'), a]));
+        const obs = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              tocLinks.forEach((a) => a.classList.remove('text-[#8CB4C9]', 'font-medium'));
+              const active = map.get(entry.target.id);
+              if (active) active.classList.add('text-[#8CB4C9]', 'font-medium');
+            }
+          }
+        }, { rootMargin: '-15% 0px -70% 0px' });
+        document.querySelectorAll('article h2[id], article h3[id]').forEach((h) => obs.observe(h));
+      }
+    })();
+  </script>
 </BaseLayout>

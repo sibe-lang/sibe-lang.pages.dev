@@ -1,14 +1,16 @@
 ---
-title: Sûreté null et propriété
-description: Types nullables (?T), rétrécissement de type, propriété et emprunts.
-order: 5
+title: Sûreté null et possession
+description: Types annulables (?T), distinction des pointeurs et vérifications statiques.
+order: 10
+status: stable
 ---
 
-Sibe checks nullability and ownership statically during semantic analysis before code generation.
-
-## Nullable Types (`?T`)
-
-A plain type `T` cannot hold `null`. Values that may be absent use `?T`, and must be checked against `null` before being used as `T`. Control-flow checks (`if x != null`, `if x == null : ...`, `while x != null`) narrow `?T` to `T` inside the guarded scope:
+| Type | Signification |
+| --- | --- |
+| `string` | Valeur obligatoire, non annulable |
+| `?string` | Valeur pouvant être `null` |
+| `*Agency` | Pointeur non nul soumis aux règles de validité |
+| `?*Agency` | Pointeur pouvant aussi être `null` |
 
 ```sibe
 struct Agency {
@@ -29,6 +31,4 @@ func main() {
 }
 ```
 
-## Ownership and Borrow Checking
-
-The compiler tracks variable ownership, moves, and borrows across blocks and loops. Using a value after it has been moved or returning invalid references is rejected at compile time with an error code, file, line, column, and suggested fix.
+Consultez [Possession et Emprunt](/fr/docs/ownership-and-borrowing) pour `E0601`–`E0605`.

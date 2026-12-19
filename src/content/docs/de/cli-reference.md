@@ -1,36 +1,23 @@
 ---
 title: CLI-Referenz
-description: Vollständige Referenz aller Befehle und Flags der sibe-CLI.
-order: 8
+description: Vollständige Referenz der sibe-Befehlszeile.
+order: 19
+status: stable
 ---
 
-All compiler and project tasks are invoked through the `sibe` command:
-
-```bash
-sibe <command> [target] [options]
-```
-
-## Commands
-
-| Command | Description |
+| Befehl | Beschreibung |
 | --- | --- |
-| `sibe init [name] [--lib]` | Initialize `sibe.gtt` and `src/main.sib` (or `src/lib.sib` with `--lib`) |
-| `sibe build [target] [options]` | Build a native binary, object file, or IR |
-| `sibe run [target] [-- args...]` | Build and execute the target binary |
-| `sibe test [target] [filter]` | Compile and execute `@test` functions |
-| `sibe check [--syntax] [target]` | Type-check and borrow-check (or `--syntax` on directories) |
-| `sibe add <pkg> <spec>` | Add or update a dependency in `sibe.gtt` |
-| `sibe fmt [target]` | Format a `sibe.gtt` manifest |
-| `sibe clean` | Clean cached build artifacts |
-| `sibe version` | Show compiler version |
-| `sibe help` | Show CLI help |
+| `sibe init [name] [--lib]` | Erstellt `sibe.gtt` und `src/main.sib` (oder `src/lib.sib`) |
+| `sibe build [ziel] [optionen]` | Baut Binärdatei, Objekt oder Zwischendarstellung |
+| `sibe run [ziel] [-- args...]` | Baut und führt aus |
+| `sibe test [ziel] [filter]` | Führt `@test`-Funktionen aus |
+| `sibe check [--syntax] [ziel]` | Prüft Typen und Ausleihen |
+| `sibe add <pkg> <spec>` | Fügt Abhängigkeit in `sibe.gtt` hinzu |
+| `sibe fmt [ziel]` | Formatiert `sibe.gtt` |
+| `sibe update` | Aktualisiert `sibe` auf die neueste Version |
+| `sibe uninstall [--yes\|-y]` | Deinstalliert `sibe`, entfernt `~/.sibe` und bereinigt `PATH` |
+| `sibe clean` | Leert den Build-Cache |
+| `sibe version` | Zeigt die Version |
+| `sibe help` | Zeigt die Hilfe |
 
-## Common Build Flags
-
-- `--release`: Use the `@release` profile (`opt: 3`, `lto: true` by default).
-- `--no-opt`: Disable optimization (`opt: 0`).
-- `-O <level>`: Set optimization level (`0..3`).
-- `--verify-ir`: Verify generated IR before emitting object files.
-- `--no-cache`: Bypass the incremental object cache.
-- `--target <triple>`: Cross-compile for a specific target triple.
-- `-o <path>`: Specify the output binary path.
+Wichtige Flags: `--release`, `--no-opt`, `-O <0..3>`, `--verify-ir`, `--no-cache`, `--target <triple>`, `-o <pfad>`.

@@ -9,10 +9,8 @@ order: 11
 ## Threads and Atomics (`std/thread`, `std/atomic`)
 
 ```sibe
-import {
-    std/atomic
-    std/thread
-}
+import std/atomic
+import std/thread
 
 func main() {
     counter :== atomic.atomicI64(0)
@@ -32,9 +30,7 @@ func main() {
 `std/http` provides an HTTP/1.1 client (`http.get`, `http.post`, `http.request`) and server (`http.listen`, `srv.handle`, `srv.serve`, `srv.close`). TLS is not supported yet.
 
 ```sibe
-import {
-    std/http
-}
+import std/http
 
 func main() {
     srv :== http.listen("127.0.0.1:8080")

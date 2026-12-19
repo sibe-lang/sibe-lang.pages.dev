@@ -7,8 +7,8 @@ export async function getStaticPaths() {
   return docsStaticPaths('en');
 }
 
-const { entry, categories } = Astro.props;
-const { Content } = await render(entry);
+const { entry, categories, searchIndex, prev, next, version } = Astro.props;
+const { Content, headings } = await render(entry);
 ---
 
 <DocsLayout
@@ -16,6 +16,12 @@ const { Content } = await render(entry);
   description={entry.data.description}
   currentSlug={Astro.params.slug as string}
   categories={categories}
+  searchIndex={searchIndex}
+  headings={headings}
+  prev={prev}
+  next={next}
+  version={version}
+  status={entry.data.status}
   locale="en"
 >
   <h1>{entry.data.title}</h1>

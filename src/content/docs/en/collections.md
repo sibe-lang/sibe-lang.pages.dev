@@ -11,9 +11,7 @@ The `std/list` and `std/map` modules provide typed dynamic lists and string-keye
 `std/list` provides `StrList`, `U8List`, `UsizeList`, and `PtrList` with `push`, `get`, `set`, `insert`, `removeAt`, `contains`, `indexOf`, `len`, and `clone`:
 
 ```sibe
-import {
-    std/list
-}
+import std/list
 
 func main() {
     items := list.newStrList()
@@ -29,9 +27,7 @@ func main() {
 `std/map` provides `StrMap` with `setStr`, `setU64`, `setPtr`, `getU64`, `getPtr`, `has`, `remove`, `len`, and `clone`:
 
 ```sibe
-import {
-    std/map
-}
+import std/map
 
 func main() {
     cfg := map.newStrMap()

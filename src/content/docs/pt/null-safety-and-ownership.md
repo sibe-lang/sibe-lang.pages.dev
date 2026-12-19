@@ -1,14 +1,26 @@
 ---
-title: Null safety e posse
-description: Tipos anuláveis (?T), estreitamento no fluxo de controle, posse e empréstimos.
-order: 5
+title: Segurança contra null e posse
+description: Tipos anuláveis (?T), distinção de ponteiros, estreitamento por fluxo e checagens estáticas.
+order: 10
+status: stable
 ---
 
-O Sibe verifica nulidade e posse estaticamente durante a análise semântica antes da geração de código.
+Sibe verifica nulabilidade e posse estaticamente durante a análise semântica antes da geração de código.
 
-## Tipos anuláveis (`?T`)
+## Tipos Anuláveis vs. Ponteiros
 
-Um tipo simples `T` não aceita `null`. Valores que podem estar ausentes usam `?T` e precisam ser verificados contra `null` antes de serem usados como `T`. Checagens no fluxo de controle (`if x != null`, `if x == null : ...`, `while x != null`) estreitam `?T` para `T` dentro do escopo protegido:
+| Tipo | Significado |
+| --- | --- |
+| `string` | Valor obrigatório, não anulável |
+| `?string` | Valor que pode ser `null` |
+| `*Agency` | Ponteiro não nulo, sujeito a regras de validade e tempo de vida |
+| `?*Agency` | Ponteiro que também pode ser `null` |
+
+Tipos opcionais aninhados (`??T`) são rejeitados (`E0305`).
+
+## Estreitamento por Fluxo de Controle
+
+Um tipo `T` não pode conter `null`. Valores `?T` precisam ser verificados antes do uso (`E0301`). Checagens como `if x != null`, `if x == null : ...` e `while x != null` estreitam `?T` para `T` dentro do escopo protegido:
 
 ```sibe
 struct Agency {
@@ -29,6 +41,8 @@ func main() {
 }
 ```
 
-## Posse e verificação de empréstimos
+Comparar ou inicializar um tipo não opcional com `null` gera `E0303`. `null` sem tipo inferível gera `E0304`.
 
-O compilador rastreia posse de variáveis, movimentações e empréstimos entre blocos e laços. Usar um valor após movê-lo ou retornar referências inválidas é rejeitado na compilação com código de erro, arquivo, linha, coluna e sugestão de correção.
+## Posse e Empréstimo
+
+Para semântica de movimento, empréstimos e referências pendentes (`E0601`–`E0605`), veja [Posse e Empréstimo](/pt/docs/ownership-and-borrowing).

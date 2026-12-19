@@ -1,14 +1,28 @@
 ---
 title: Null Safety & Ownership
-description: Nullable types (?T), control-flow narrowing, ownership moves, and borrow checks.
-order: 5
+description: Nullable types (?T), pointer distinction, control-flow narrowing, and static checks.
+order: 10
+status: stable
 ---
 
 Sibe checks nullability and ownership statically during semantic analysis before code generation.
 
-## Nullable Types (`?T`)
+## Nullable Types vs. Pointers
 
-A plain type `T` cannot hold `null`. Values that may be absent use `?T`, and must be checked against `null` before being used as `T`. Control-flow checks (`if x != null`, `if x == null : ...`, `while x != null`) narrow `?T` to `T` inside the guarded scope:
+Sibe keeps nullability strictly separate from pointer validity:
+
+| Type | Meaning |
+| --- | --- |
+| `string` | Required, non-nullable value |
+| `?string` | Value that may be `null` |
+| `*Agency` | Non-null pointer, subject to validity and lifetime rules |
+| `?*Agency` | Pointer that may also be `null` |
+
+Nested optional types (`??T`) are rejected (`E0305`).
+
+## Control-Flow Narrowing
+
+A plain type `T` cannot hold `null`. Values of type `?T` must be checked against `null` before being used, dereferenced, indexed, matched, or passed where `T` is expected (`E0301`). Checks such as `if x != null`, `if x == null : ...`, and `while x != null` narrow `?T` to `T` inside the guarded scope:
 
 ```sibe
 struct Agency {
@@ -29,6 +43,8 @@ func main() {
 }
 ```
 
-## Ownership and Borrow Checking
+Comparing or initializing a non-optional type with `null` is rejected with `E0303`. Untyped `null` where no concrete type can be inferred is rejected with `E0304`.
 
-The compiler tracks variable ownership, moves, and borrows across blocks and loops. Using a value after it has been moved or returning invalid references is rejected at compile time with an error code, file, line, column, and suggested fix.
+## Ownership & Borrowing
+
+For move semantics, borrows, mutable borrows, and dangling reference prevention (`E0601`–`E0605`), see [Ownership & Borrowing](/docs/ownership-and-borrowing).
